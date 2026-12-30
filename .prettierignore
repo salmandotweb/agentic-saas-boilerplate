@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+dist
+build
+coverage
+.turbo
+pnpm-lock.yaml
+*.min.*
+apps/api/drizzle/**
+packages/ui/src/fonts/**
+

@@ -1,0 +1,29 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { APP_ROUTES, AUTH_ROUTES, docsPath } from "@/lib/routes"
+
+## Create your account
+
+Open <DocLink href={AUTH_ROUTES.signUp}>Sign up</DocLink> and enter your name, your email and a password. Your account comes with a workspace of its own, and you are its owner.
+
+## Verify your email
+
+We email you a link to confirm your address. Open it to verify your email. If the link has expired, sign in and ask for a new one.
+
+## Name your workspace
+
+A new workspace is named after you, such as "Ada's workspace". Open <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, enter a new name and choose **Save changes**.
+
+## Invite a teammate
+
+In <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, open **Members** and choose **Invite people**. Enter their email, pick their role and send the invitation.
+
+Your teammate gets an email with a link to join. Until they accept, the invitation holds a seat, and you can send it again or revoke it.
+
+## Create a project
+
+Open <DocLink href={APP_ROUTES.projects}>Projects</DocLink> and choose **New project**. Give it a name, then choose **Create project**.
+
+## Next steps
+
+- See what each role can do in <DocLink href={docsPath("concepts/member")}>Member</DocLink>.
+- Connect a script or another tool in <DocLink href={docsPath("using-the-api")}>Use the API</DocLink>.

@@ -1,0 +1,7 @@
+# A question or an idea goes to Discussions; a vulnerability is reported
+# privately, as SECURITY.md says, never in a public issue.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Use "Report a vulnerability" on this repository's Security tab. Do not open a public issue.

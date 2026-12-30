@@ -1,0 +1,18 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { APP_ROUTES, docsPath } from "@/lib/routes"
+
+## One piece of work
+
+A project is one piece of your team's work inside a workspace. Find them all in <DocLink href={APP_ROUTES.projects}>Projects</DocLink>.
+
+Members can create projects and edit their name, slug and description. Viewers can read them.
+
+## Active and archived
+
+A project is active until an admin archives it. An archived project is read-only. It moves to the **Archived** view, where an admin can restore it.
+
+Only active projects count toward your plan's project limit, so restoring a project counts it again. At the limit, archive another project first, or move to a plan with more room; see <DocLink href={docsPath("concepts/plan")}>Plan</DocLink>.
+
+## Delete a project
+
+An admin can delete a project from its settings. Deleting cannot be undone, so archive a project you might need again.

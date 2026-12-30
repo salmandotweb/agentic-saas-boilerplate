@@ -1,0 +1,19 @@
+{
+  "name": "smoke",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "One browser test of the path every new user takes. Run it from the repository root: pnpm test:smoke",
+  "scripts": {
+    "lint": "eslint --max-warnings 0",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@acme/eslint-config": "workspace:*",
+    "@acme/typescript-config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "playwright": "^1.66.1",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,19 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { AuditEvents } from "@/features/docs/reference-tables"
+import { APP_ROUTES, docsPath } from "@/lib/routes"
+
+## Who changed what
+
+The audit log records the changes that matter in a workspace, who made each one and when. No one can edit an entry.
+
+Admins and the owner read it in <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, under **Audit log**. Your plan decides whether you have it; see <DocLink href={docsPath("concepts/plan")}>Plan</DocLink>.
+
+## What it records
+
+<AuditEvents />
+
+Each entry names who acted: a person, a service token, or the system itself.
+
+## Find an entry
+
+The newest entries come first. Filter by event, by who acted or by date to narrow the list.

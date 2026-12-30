@@ -1,0 +1,20 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { APP_ROUTES, docsPath } from "@/lib/routes"
+
+## Talk a task through
+
+A conversation is a series of messages between your team and an AI model. Start one on the <DocLink href={APP_ROUTES.chat}>Chat</DocLink> page: write a message and send it. The reply appears as the model writes it.
+
+Members, admins and the owner can send messages. A conversation belongs to the workspace, so everyone in it can read it, viewers included.
+
+## What the assistant can look up
+
+To answer a question, the assistant can look up your workspace's projects. Each lookup is shown in the reply, with what it asked for. It only reads, and only what the person who sent the message can see.
+
+## Stop a reply, or try again
+
+Stop a reply while it is being written and it keeps what it has so far. Try a stopped or failed reply again and the new one takes its place.
+
+## Your monthly allowance
+
+Each reply counts toward your plan's chat messages for the month, a retry included. At the limit, wait for next month or move to a plan with more room; see <DocLink href={docsPath("concepts/plan")}>Plan</DocLink>.

@@ -1,0 +1,3 @@
+{
+  "install": "node scripts/bootstrap.mjs --keep-name --skip-db --yes"
+}

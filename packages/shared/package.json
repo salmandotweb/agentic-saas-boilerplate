@@ -1,0 +1,96 @@
+{
+  "name": "@acme/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Types, Zod schemas and constants shared between the API and the web app.",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./constants": {
+      "types": "./dist/constants/index.d.ts",
+      "default": "./dist/constants/index.js"
+    },
+    "./constants/app": {
+      "types": "./dist/constants/app.d.ts",
+      "default": "./dist/constants/app.js"
+    },
+    "./constants/derived-state": {
+      "types": "./dist/constants/derived-state.d.ts",
+      "default": "./dist/constants/derived-state.js"
+    },
+    "./constants/enums": {
+      "types": "./dist/constants/enums.d.ts",
+      "default": "./dist/constants/enums.js"
+    },
+    "./constants/models": {
+      "types": "./dist/constants/models.d.ts",
+      "default": "./dist/constants/models.js"
+    },
+    "./constants/plans": {
+      "types": "./dist/constants/plans.d.ts",
+      "default": "./dist/constants/plans.js"
+    },
+    "./constants/queues": {
+      "types": "./dist/constants/queues.d.ts",
+      "default": "./dist/constants/queues.js"
+    },
+    "./constants/service-tokens": {
+      "types": "./dist/constants/service-tokens.d.ts",
+      "default": "./dist/constants/service-tokens.js"
+    },
+    "./constants/slugs": {
+      "types": "./dist/constants/slugs.d.ts",
+      "default": "./dist/constants/slugs.js"
+    },
+    "./schemas": {
+      "types": "./dist/schemas/index.d.ts",
+      "default": "./dist/schemas/index.js"
+    },
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/types/index.js"
+    },
+    "./types/ids": {
+      "types": "./dist/types/ids.d.ts",
+      "default": "./dist/types/ids.js"
+    },
+    "./types/pagination": {
+      "types": "./dist/types/pagination.d.ts",
+      "default": "./dist/types/pagination.js"
+    },
+    "./types/problem": {
+      "types": "./dist/types/problem.d.ts",
+      "default": "./dist/types/problem.js"
+    },
+    "./logging": {
+      "types": "./dist/logging/index.d.ts",
+      "default": "./dist/logging/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch --preserveWatchOutput",
+    "lint": "eslint --max-warnings 0",
+    "format": "prettier --write \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@acme/eslint-config": "workspace:*",
+    "@acme/typescript-config": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

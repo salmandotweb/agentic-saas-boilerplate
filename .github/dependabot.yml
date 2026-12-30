@@ -1,0 +1,57 @@
+# Weekly update pull requests, grouped so a week's minor and patch bumps are
+# one review each. Majors arrive one at a time: each is a migration — except
+# packages that only work at the same version, which arrive together, since
+# one without the other cannot pass CI.
+#
+# Node is the exception: the repository follows the Node line `.nvmrc` names
+# (an LTS), and a new major moves `.nvmrc`, `engines`, CI and both
+# Dockerfiles together — from Node 25 without Corepack, which the Dockerfiles
+# use — so it is a change made on purpose, never a bot's pull request. Minor
+# and patch releases of that line still arrive, both images in one.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    ignore:
+      # Node's types follow the runtime's major, like the images below.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+    groups:
+      # A dependency joins the first group that matches it. These move in
+      # step, majors included.
+      eslint:
+        patterns: ["eslint", "@eslint/*"]
+      vitest:
+        patterns: ["vitest", "@vitest/*"]
+      react-email:
+        patterns: ["react-email", "@react-email/*"]
+      # A framework's release gets a pull request of its own: when one needs
+      # a code change, the rest of the week's updates still merge.
+      next:
+        patterns: ["next", "@next/*"]
+      nestjs:
+        patterns: ["@nestjs/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directories: [/apps/api, /apps/web]
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+    groups:
+      node:
+        patterns: ["node"]

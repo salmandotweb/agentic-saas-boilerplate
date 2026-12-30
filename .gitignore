@@ -1,0 +1,51 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+node_modules
+.pnp
+.pnp.*
+
+# testing
+coverage
+
+# the smoke test's output (pnpm test:smoke)
+apps/smoke/run/
+apps/smoke/test-results/
+
+# next.js
+.next/
+out/
+
+# production
+build
+dist
+
+# turbo
+.turbo
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# local tool state
+.claude/settings.local.json
+.claude/worktrees/
+
+# a first setup that has not finished (scripts/init-project.mjs)
+.setup-pending

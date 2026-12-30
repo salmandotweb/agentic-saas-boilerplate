@@ -1,0 +1,18 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { APP_ROUTES, docsPath } from "@/lib/routes"
+
+## Your team's home
+
+A workspace holds your team's members, projects and plan. You see only the workspaces you belong to, and you can belong to several.
+
+Signing up creates your first workspace, with you as its owner. You can create more whenever you need them, and switch between them in the app.
+
+## Settings
+
+An admin or the owner can rename the workspace in <DocLink href={APP_ROUTES.settings}>Settings</DocLink>. Only the owner can transfer ownership to another member or delete the workspace. What everyone else can do depends on their role; see <DocLink href={docsPath("concepts/member")}>Member</DocLink>.
+
+Deleting a workspace removes its projects, its members' access and its audit log for good.
+
+## Plans
+
+Each workspace has its own plan, which sets how many seats and active projects it can have and which features it has. See <DocLink href={docsPath("concepts/plan")}>Plan</DocLink>.

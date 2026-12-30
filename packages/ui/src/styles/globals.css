@@ -1,0 +1,405 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+@source "../../../../apps/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+/*
+ * Acme design tokens: house style, neutral, plus one brand colour.
+ *
+ * Neutral: one grey scale carries every surface, line and piece of text.
+ * `--primary` is ink — near-black on light, near-white on dark — so buttons,
+ * links, tabs, checked controls and the rail's active item read the same
+ * whatever the product is.
+ *
+ * Brand: one colour, set per project by `pnpm init:project` in the two BRAND
+ * blocks below, and never a Tailwind colour of its own (there is no
+ * `bg-brand`). A screen reaches it only through the roles that are
+ * `var(--brand)`:
+ *   --highlight     the single loudest action on a screen — the top bar's
+ *                   New project, the marketing hero's CTA — and nothing else
+ *   --ring          focus, so it is always visible and on-brand
+ *   --sidebar-ring  the same, on the rail
+ *   --chart-1       the series a chart is about; the rest step through grey
+ * The selection tint, the hero glow and the brand gradient borrow it too.
+ * `--brand-foreground` is white or near-black, whichever reads on the brand
+ * (`readableForeground` in `apps/web/app/design-system/contrast.ts`).
+ *
+ * Status: success, warning, destructive and info are their own hues, never
+ * the brand, so a red brand still never reads as an error.
+ *
+ * Contrast: every pair the system draws meets WCAG 2.2 AA in both themes —
+ * text 4.5:1, a focus ring or a control's outline 3:1 — and
+ * `apps/web/app/design-system/contrast.test.ts` holds each one to it, the
+ * brand's included. So on white the red, green, amber and blue are a step
+ * darker than their usual swatch, since each is also text on its own tint;
+ * the dark palette lifts them instead. A new pair joins that test's list, and
+ * a token that fails it is changed here, never per screen. `--overlay` is the
+ * scrim under a dialog or a sheet, drawn at /30, so no screen reaches for
+ * Tailwind's own black.
+ *
+ * Type: Aspekta (titles + body), Geist Mono (labels, metadata, metrics, code).
+ * Scale: display 56/-3.5 · h1 40/-3 · body 14/160% · label 11 mono uppercase/+8.
+ * Headings sit at 500 — the scale does the emphasis, not the weight.
+ * Corners are sharp (2px) everywhere.
+ */
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  --color-code-comment: var(--code-comment);
+  --color-code-keyword: var(--code-keyword);
+  --color-code-string: var(--code-string);
+  --color-code-function: var(--code-function);
+  --color-code-number: var(--code-number);
+  --color-code-property: var(--code-property);
+  --color-code-operator: var(--code-operator);
+  --color-code-punctuation: var(--code-punctuation);
+
+  --color-overlay: var(--overlay);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* 11px mono label used for eyebrows, table heads, stat labels, mono chips. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Display headings pull in; mono labels track out. */
+  --tracking-display: -0.035em;
+  --tracking-label: 0.08em;
+}
+
+:root {
+  /* BRAND — `pnpm init:project` rewrites the two lines below (and their dark twins). */
+  --brand: #4f46e5;
+  --brand-foreground: #ffffff;
+
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #171717;
+  --primary-foreground: #fafafa;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #171717;
+  --muted: #f5f5f5;
+  --muted-foreground: #666666;
+  --accent: #f0f0f0;
+  --accent-foreground: #171717;
+  --highlight: var(--brand);
+  --highlight-foreground: var(--brand-foreground);
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --success: #15703a;
+  --success-foreground: #ffffff;
+  --warning: #96500a;
+  --warning-foreground: #ffffff;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+
+  --code-comment: #57606a;
+  --code-keyword: #8250df;
+  --code-string: #0a3069;
+  --code-function: #0550ae;
+  --code-number: #953800;
+  --code-property: #116329;
+  --code-operator: #cf222e;
+  --code-punctuation: #57606a;
+
+  --overlay: #0a0a0a;
+  --border: #e5e5e5;
+  /* A text field's, select's, checkbox's and radio's only outline, so it
+     holds 3:1 on every surface a control sits on (SC 1.4.11), which the
+     hairline `--border` need not. */
+  --input: #858585;
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-2: #404040;
+  --chart-3: #737373;
+  --chart-4: #a3a3a3;
+  --chart-5: #d4d4d4;
+  --radius: 0.125rem;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #171717;
+  --sidebar-primary-foreground: #fafafa;
+  --sidebar-accent: #f0f0f0;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e5e5e5;
+  --sidebar-ring: var(--brand);
+}
+
+/*
+ * Dark palette: the same neutral scale turned over, with each status hue
+ * lifted for contrast. The tokens that are the brand are declared again, so a
+ * `.dark` subtree resolves them against the dark brand, not the light one.
+ */
+.dark {
+  /* BRAND — `pnpm init:project` rewrites the two lines below. */
+  --brand: #818cf8;
+  --brand-foreground: #0a0a0a;
+
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --card: #141414;
+  --card-foreground: #fafafa;
+  --popover: #1a1a1a;
+  --popover-foreground: #fafafa;
+  --primary: #fafafa;
+  --primary-foreground: #171717;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #171717;
+  --muted-foreground: #a3a3a3;
+  --accent: #262626;
+  --accent-foreground: #fafafa;
+  --highlight: var(--brand);
+  --highlight-foreground: var(--brand-foreground);
+  --destructive: #f87171;
+  --destructive-foreground: #0a0a0a;
+  --success: #4ade80;
+  --success-foreground: #0a0a0a;
+  --warning: #fbbf24;
+  --warning-foreground: #0a0a0a;
+  --info: #60a5fa;
+  --info-foreground: #0a0a0a;
+
+  --code-comment: #9ca3af;
+  --code-keyword: #ff7b72;
+  --code-string: #a5d6ff;
+  --code-function: #d2a8ff;
+  --code-number: #79c0ff;
+  --code-property: #7ee787;
+  --code-operator: #ff7b72;
+  --code-punctuation: #c9d1d9;
+
+  --overlay: #0a0a0a;
+  --border: #262626;
+  --input: #737373;
+  --ring: var(--brand);
+  --chart-1: var(--brand);
+  --chart-2: #d4d4d4;
+  --chart-3: #a3a3a3;
+  --chart-4: #737373;
+  --chart-5: #404040;
+  --sidebar: #111111;
+  --sidebar-foreground: #e5e5e5;
+  --sidebar-primary: #fafafa;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #1f1f1f;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #262626;
+  --sidebar-ring: var(--brand);
+}
+
+@layer base {
+  * {
+    /* A focus outline a control does not replace is the ring at full
+       strength, a pair `contrast.ts` measures: never a faded halo. */
+    @apply border-border outline-ring;
+    /* A thin scrollbar in the border token, in both themes: the platform's
+       own is a wide grey gutter with arrows on Windows, loud against a card
+       and the one horizontal strip on a phone. */
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  /* A light wash of the brand: text stays foreground on it in both themes. */
+  ::selection {
+    background-color: color-mix(in oklab, var(--brand) 25%, transparent);
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-medium tracking-tight;
+  }
+  code,
+  kbd,
+  samp,
+  pre {
+    @apply font-mono;
+  }
+  /* Metrics and table figures never reflow as digits change. */
+  [data-numeric] {
+    font-variant-numeric: tabular-nums;
+  }
+  /* A reader who asked their device for less motion gets none of ours: no
+     slide, fade, pulse or spin, from a primitive, `tw-animate-css` or a
+     screen's own class. One rule, so no component has to remember
+     `motion-reduce:`. The duration is near zero rather than `none`, so an
+     overlay that waits for its exit animation still closes. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Type scale — apply as a single class instead of composing five utilities. */
+@utility type-display {
+  font-family: var(--font-heading);
+  font-size: 3.5rem;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+@utility type-h1 {
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+@utility type-h2 {
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+@utility type-h3 {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+}
+@utility type-h4 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  font-weight: 600;
+}
+@utility type-body {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+@utility type-body-lg {
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+@utility type-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility type-code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+/* The big dashboard figure — a count, a total, a rate. */
+@utility type-metric {
+  font-family: var(--font-heading);
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Surfaces — the dot grid behind an empty state, the technical grid, the hero
+ * glow and the brand gradient. The last two are the brand, so they follow
+ * whatever `init:project` wrote.
+ */
+@utility bg-dots {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--foreground) 10%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--foreground) 6%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}
+@utility bg-glow {
+  background-image: radial-gradient(
+    60% 60% at 50% 0%,
+    color-mix(in oklab, var(--brand) 20%, transparent) 0%,
+    transparent 70%
+  );
+}
+/* One hue in three tones, from any brand: deepened, whole, then lightened. */
+@utility bg-brand-gradient {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--brand) 70%, #0a0a0a) 0%,
+    var(--brand) 50%,
+    color-mix(in oklab, var(--brand) 55%, #ffffff) 100%
+  );
+}

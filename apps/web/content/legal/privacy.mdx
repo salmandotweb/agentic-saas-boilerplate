@@ -1,0 +1,95 @@
+import { APP_NAME, SUPPORT_EMAIL } from "@acme/shared/constants/app"
+import { DocLink } from "@/features/docs/doc-link"
+import { LEGAL_ROUTES } from "@/lib/routes"
+
+{/* The Privacy Policy page, at /privacy. Everything below is an outline, not legal text: replace every section before you publish, and check each fact against your own deployment, since your hosting, your logs and any tool you add change the answers. */}
+
+{/* status: "draft" or "published". A draft says the policy is not in effect yet, asks search engines not to index the page, and stays out of the sitemap, the footer and the line on the sign-up and sign-in cards. Set "published" once the text is final and has been reviewed. */}
+
+{/* The outline opens with a sentence that starts "This page is an outline". Delete that sentence along with the outline: a test fails while a published page still has it. */}
+
+{/* lastUpdated: the day the text last changed, as YYYY-MM-DD. The page shows it under the title. */}
+
+export const status = "draft"
+export const lastUpdated = "2026-12-30"
+
+This page is an outline, not the policy itself. Each section says what to write, and what {APP_NAME} collects and does today so the words match the product. Check each fact against your own deployment before you publish.
+
+## Who is responsible for your data
+
+Name the company that decides how personal data is used, with its address and a contact for privacy questions. If the law that applies asks for a representative or a data protection officer, name them here.
+
+## What we collect
+
+List the personal data the service holds and where each part comes from. Today that is:
+
+- **Account.** An email address, a name and, when the person sets one, a password, kept only as a one-way hash. Signing in with GitHub or Google adds that provider's id for the person and the name, email address and profile picture it shares.
+- **Sign-in sessions.** For each browser that is signed in: its IP address, the browser's description of itself and when it was last used. Failed sign-ins are counted per email address for a short time, to slow password guessing.
+- **Workspace content.** Workspaces, their members and roles, invitations and the email addresses they were sent to, projects, AI prompts and replies, and chat conversations.
+- **Preferences.** The chosen theme and time zone, and which workspace was open last.
+- **Billing.** The payment provider's references for the customer and the subscription, and the plan's status. Card details never reach {APP_NAME}.
+
+Add what your hosting and your server logs record.
+
+## How we use it
+
+Say what each kind of data is used for: signing people in, running their workspaces, sending the service's emails, taking payment and keeping the service secure. If the law that applies asks for a legal basis for each use, set those out with advice.
+
+## Cookies and browser storage
+
+Name each cookie the site sets and what it is for. Today there are three: one that keeps a person signed in, which the page's scripts cannot read; one that lasts the few minutes a GitHub or Google sign-in takes; and one that lasts up to a minute after an account is deleted or signed out of every browser, so the sign-in page can say what happened. The browser also remembers the chosen theme and recent command picks in its own storage.
+
+The site sets no analytics or advertising cookies and loads no script from another company. A profile picture is the one thing loaded from elsewhere: it comes from the web address its owner gave, or from GitHub or Google. If you add analytics or any other tool, list it here and ask for consent where the law requires it.
+
+## Who we share it with
+
+List every company that handles personal data for you and what each one receives. The service is built to use these:
+
+- **Dodo Payments** takes payment on its own checkout page and holds the card details.
+- **Resend** delivers the service's emails, so it receives each recipient's address and the message.
+- **Anthropic and OpenAI** receive a prompt or a chat message when someone uses an AI feature.
+- **GitHub and Google** confirm who a person is when they choose to sign in that way.
+
+Add your hosting and database providers, and remove any company above that you do not use.
+
+## AI features
+
+Say what is sent to the AI model provider and what your agreement lets that provider do with it: how long it keeps it, and whether it trains on it. Today a prompt or a chat message, with any project details a chat reply looks up, is sent only when a member uses an AI feature, and the prompt and the reply are stored in the workspace.
+
+## The audit log
+
+Say that each workspace keeps a record of who changed what. An entry holds the event, the time and the ids and roles involved, never an email address or a secret. No one can edit or delete an entry; it goes only when its workspace is deleted.
+
+## How long we keep it
+
+Say how long each kind of data is kept, and why. Today a sign-in lasts 30 days from its last use and expired ones are deleted; an emailed link works for 24 hours to confirm an address and for 1 hour to reset a password; workspace content stays until someone deletes it or its workspace. Decide and state how long your backups and server logs last.
+
+## Deleting an account or a workspace
+
+Say what a person can delete and what is kept afterwards. Today deleting an account removes its email address, profile picture and password, ends its sign-in sessions, unlinks GitHub and Google and takes it out of every workspace. It keeps the account's name, so each workspace's audit log still shows who made a change, and its saved preferences; what the person added to a workspace stays with that workspace.
+
+A person who owns a workspace transfers or deletes it first. Deleting a workspace removes everything in it, its audit log included. The <DocLink href={LEGAL_ROUTES.terms}>Terms of Service</DocLink> say how a customer leaves.
+
+## Where data is stored
+
+Say which country or region the data is stored in, and how a transfer to another country is covered. This depends on where you host the app and its database and on where each company above operates, so decide it with advice.
+
+## Your rights
+
+Say what a person can ask for, such as a copy of their data, a correction or its deletion, and how to ask. Which rights apply depends on the law that covers your customers, so decide this section with advice.
+
+## Security
+
+Describe how the data is protected, and promise only what is true. Today passwords and sign-in sessions are stored only as one-way hashes, each workspace's data is kept apart from every other's in the database, and the sign-in cookie is marked secure whenever the service runs over HTTPS.
+
+## Children
+
+Say the youngest age at which someone may use the service, and what you do when you learn that a younger child has signed up. Decide the age with advice.
+
+## Changes to this policy
+
+Say how you tell people when this policy changes. Update the date at the top of this page each time.
+
+## Contact
+
+Give people a way to ask about their data. The site's support address is {SUPPORT_EMAIL}.

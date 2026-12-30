@@ -1,0 +1,278 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only by default: no step here writes to the repository, and a pull
+# request from a fork must not get a token that could.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  # Optional Turborepo remote cache (add a TURBO_TOKEN secret and a TURBO_TEAM
+  # variable in the repository settings).
+  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+  # Only a push to main writes the remote cache: a pull request's branch
+  # reads it and never seeds it.
+  TURBO_REMOTE_CACHE_READ_ONLY: ${{ github.event_name != 'push' }}
+  # Each turbo run lists its tasks' hashes in .turbo/runs, which is how the
+  # ci job keeps only the local cache entries a run used (see its last steps).
+  TURBO_RUN_SUMMARY: true
+  # Unit tests and env validation read these, and the ci job connects to no
+  # database. The e2e job's suite connects to its service PostgreSQL here only
+  # to make, and at the end drop, a migrated database per Vitest worker.
+  DATABASE_URL: postgresql://acme:acme@localhost:5436/acme
+  DATABASE_MIGRATION_URL: postgresql://acme:acme@localhost:5436/acme
+  CORS_ORIGIN: http://localhost:3000
+  NEXT_PUBLIC_API_URL: http://localhost:4000
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+  APP_URL: http://localhost:3000
+  API_URL: http://localhost:4000
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        id: node
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Restore trusted Turborepo cache
+        id: turbo-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .turbo/cache
+          key: turbo-v1-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-${{ github.sha }}
+          restore-keys: |
+            turbo-v1-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('pnpm-lock.yaml', 'turbo.json') }}-
+      - run: pnpm audit --prod --audit-level=high
+      - run: pnpm format:check
+      # The repository's own rules, `pnpm guards`: the lint gate (the shared
+      # ESLint config reports every rule as a warning, so each workspace's
+      # lint script must fail on one), one implementation each (scope 10:
+      # one formatter, one id helper, one home for each enumeration, each rule
+      # held to a fixture it must reject first) and init:project's transforms.
+      - name: Guards
+        run: pnpm guards
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # Builds the API and compares its decorators with the committed contract.
+      # OpenAPI generation creates the app without initializing or listening, so
+      # it needs no PostgreSQL service.
+      - name: OpenAPI contract
+        run: pnpm --filter api openapi:check
+      - run: pnpm test
+      - run: pnpm build
+      # Saved whole, main's restored cache plus this run's entries would grow
+      # with every push; keep only the entries this run's tasks used or made.
+      - name: Keep this run's Turborepo cache entries only
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.turbo-cache.outputs.cache-hit != 'true'
+        run: |
+          node -e '
+            const fs = require("node:fs")
+            const used = new Set()
+            for (const run of fs.readdirSync(".turbo/runs"))
+              for (const task of JSON.parse(fs.readFileSync(`.turbo/runs/${run}`, "utf8")).tasks)
+                used.add(task.hash)
+            for (const entry of fs.readdirSync(".turbo/cache"))
+              if (!used.has(entry.split(/[-.]/)[0])) fs.rmSync(`.turbo/cache/${entry}`)
+          '
+      # Pull requests can read main's cache but never write it. A successful
+      # run saves only from main, so a poisoned branch cannot seed it.
+      - name: Save verified main Turborepo cache
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.turbo-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .turbo/cache
+          key: ${{ steps.turbo-cache.outputs.cache-primary-key }}
+
+  # The e2e and integration suites (architecture 08), against PostgreSQL 18 as
+  # compose.yaml runs it locally. Their global setup migrates a template from
+  # apps/api/drizzle and copies it once per worker, so the suites run side by
+  # side and leave the service's own database untouched.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: acme
+          POSTGRES_PASSWORD: acme
+          POSTGRES_DB: acme
+        ports:
+          - 5436:5432
+        options: >-
+          --health-cmd "pg_isready -U acme -d acme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # turbo test:e2e builds @acme/shared first (^build), then runs
+      # apps/api's test:e2e.
+      - run: pnpm test:e2e
+
+  # One browser test of the path every new user takes (architecture 08 §
+  # Smoke): the marketing page, sign-up, the emailed verification link, a
+  # first Project, sign-out and sign-in, in headless Chromium against the
+  # built web app, the API and the worker. `pnpm test:smoke` builds them,
+  # migrates a database of its own on this service, starts and stops them.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: acme
+          POSTGRES_PASSWORD: acme
+          POSTGRES_DB: acme
+        ports:
+          - 5436:5432
+        options: >-
+          --health-cmd "pg_isready -U acme -d acme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The script installs the browser itself when it is missing; the system
+      # libraries Chromium needs on a bare runner are this step's. It takes
+      # about twenty seconds, and a download that stalls would otherwise hold
+      # the job to its timeout: each try is cut off at two minutes.
+      #
+      # A try cut off while it installs packages leaves its apt-get running,
+      # as root, where `timeout` cannot reach it, with the package lock: the
+      # next try would fail on that lock at once, and the one after it too.
+      # Waiting for it is not enough, because a slow mirror can hold it for
+      # minutes. So a try that did not finish is stopped as root, the package
+      # database is put right, and the next try starts clean.
+      - name: Install headless Chromium
+        timeout-minutes: 10
+        run: |
+          stop_leftover_install() {
+            sudo pkill -x apt-get || true
+            for _ in $(seq 1 15); do
+              pgrep -x apt-get >/dev/null || pgrep -x dpkg >/dev/null || break
+              sleep 2
+            done
+            sudo pkill -9 -x apt-get || true
+            sudo pkill -9 -x dpkg || true
+            sudo dpkg --configure -a || true
+          }
+          for attempt in 1 2 3; do
+            if timeout 120 pnpm --filter smoke exec playwright install --with-deps --only-shell chromium; then
+              exit 0
+            fi
+            echo "::warning::Installing Chromium did not finish (try $attempt of 3)"
+            stop_leftover_install
+          done
+          exit 1
+      - run: pnpm test:smoke
+      # A failure keeps the spec's trace (open it with `playwright show-trace`)
+      # and what the API, the worker and the web app wrote while it ran.
+      - name: Upload the Playwright trace and the services' output
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-failure
+          path: |
+            apps/smoke/test-results/
+            apps/smoke/run/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # Both images build from the repository root, as the hosts build them, and
+  # then run: deploy/compose/compose.yaml starts the whole product from them.
+  # Built and run, not pushed: a deploy is the host's job (docs/architecture/09).
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Build the API image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+      # The build arguments are the ones the Compose file passes with its
+      # example values, so its own build below is answered from this one.
+      - name: Build the web image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          build-args: |
+            NEXT_PUBLIC_SITE_URL=http://localhost:3000
+            NEXT_PUBLIC_API_URL=http://localhost:3000
+            API_INTERNAL_URL=http://api:4000
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      # As an operator runs it (deploy/compose/README.md): .env from the
+      # example, with secrets made here and thrown away with the runner. The
+      # images come out of the builder the two steps above filled, and `up`
+      # returns once PostgreSQL, the API, the worker and the web app are
+      # healthy and the pre-deploy step has exited 0.
+      - name: Start the product from the Compose file
+        working-directory: deploy/compose
+        run: |
+          cp .env.example .env
+          sed -i \
+            -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 32)|" \
+            -e "s|^RUNTIME_DATABASE_PASSWORD=.*|RUNTIME_DATABASE_PASSWORD=$(openssl rand -hex 32)|" \
+            -e "s|^APP_ENCRYPTION_KEY=.*|APP_ENCRYPTION_KEY=k1:$(openssl rand -base64 32)|" \
+            -e "s|^RESEND_API_KEY=.*|RESEND_API_KEY=re_ci_placeholder_sends_nothing|" \
+            .env
+          # PostgreSQL is the one image this file pulls. The registry drops a
+          # connection now and then, and a later try is the whole fix.
+          for attempt in 1 2 3; do
+            docker compose pull postgres && break
+            [ "$attempt" = 3 ] && exit 1
+            sleep 15
+          done
+          docker compose build
+          docker compose up --detach --wait --wait-timeout 300
+          docker compose ps --all
+      - name: Request the home page and the API through the web app
+        run: |
+          curl --fail --silent --show-error --output /dev/null http://localhost:3000/
+          curl --fail --silent --show-error http://localhost:3000/api/v1/health
+      - name: Show the services' state and logs
+        if: failure()
+        working-directory: deploy/compose
+        run: |
+          [ -f .env ] || exit 0
+          docker compose ps --all
+          docker compose logs --no-color --timestamps

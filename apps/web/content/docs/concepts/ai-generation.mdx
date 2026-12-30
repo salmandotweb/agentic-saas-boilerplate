@@ -1,0 +1,17 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { AiGenerationStates } from "@/features/docs/reference-tables"
+import { APP_ROUTES } from "@/lib/routes"
+
+## Ask a model for text
+
+An AI generation is one request to an AI model for text. Start one on the <DocLink href={APP_ROUTES.ai}>AI</DocLink> page: say what you need and send it.
+
+Members, admins and the owner can start a generation. Each one belongs to the workspace, not only to the person who started it.
+
+## Where it stands
+
+A generation waits in a queue, then the model writes its text in the background. Each one shows its state:
+
+<AiGenerationStates />
+
+A generation that failed stays failed. Start a new one to try again.

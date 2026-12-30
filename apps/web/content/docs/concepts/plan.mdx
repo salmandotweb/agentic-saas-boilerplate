@@ -1,0 +1,24 @@
+import { SUPPORT_EMAIL } from "@acme/shared/constants/app"
+import { DocLink } from "@/features/docs/doc-link"
+import { PlanSummary } from "@/features/docs/reference-tables"
+import { APP_ROUTES, MARKETING_ROUTES, docsPath } from "@/lib/routes"
+
+## One plan per workspace
+
+Every workspace has a plan, and every workspace starts on the free one. The plan sets how many seats and active projects the workspace can have, and which features it has.
+
+<PlanSummary />
+
+A seat is a member or an open invitation. An active project is one that is not archived.
+
+## Change your plan
+
+Only the owner can change the plan, in <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, under **Billing**. See the prices on <DocLink href={MARKETING_ROUTES.pricing}>Pricing</DocLink>. Enterprise is arranged by contract: email {SUPPORT_EMAIL}.
+
+Each change of plan is recorded in the <DocLink href={docsPath("concepts/audit-log")}>audit log</DocLink>.
+
+## At a limit
+
+When the workspace is at a limit, an action that would go past it is refused, and the message names the plan that lifts the limit.
+
+After a move to a plan without service tokens, the tokens made before keep working until they expire or are revoked.

@@ -1,0 +1,21 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { MemberRoles } from "@/features/docs/reference-tables"
+import { docsPath } from "@/lib/routes"
+
+## A person with a role
+
+A member is a person with access to a workspace. Each member has one role, and each role can do everything the role below it can.
+
+<MemberRoles />
+
+## Invite people
+
+Admins and the owner invite people by email and choose their role. The email links to a page where they join, with the account they have or a new one.
+
+An open invitation holds a seat. You can send it again or revoke it until it is accepted.
+
+## Change a role, or leave
+
+An admin can change a member's role or remove them, up to their own role. Ownership moves only by transfer: the owner hands the workspace to another member and becomes an admin.
+
+Anyone can leave a workspace except its owner, who transfers ownership first. Invitations, joins, role changes and removals are all recorded in the <DocLink href={docsPath("concepts/audit-log")}>audit log</DocLink>.

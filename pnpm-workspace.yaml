@@ -1,0 +1,44 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# One version of each shared tool for every workspace. A workspace declares
+# `"typescript": "catalog:"`; the version lives here and is bumped here, once.
+catalog:
+  "@tailwindcss/postcss": ^4
+  "@testing-library/dom": ^10.4.1
+  "@testing-library/jest-dom": ^8.0.0
+  "@testing-library/react": ^16.3.3
+  "@types/node": ^24.19.5
+  "@types/react": ^19
+  "@types/react-dom": ^19
+  "@vitejs/plugin-react": ^6.4.0
+  eslint: ^9.39.4
+  jsdom: ^31.3.0
+  lucide-react: ^1.97.0
+  next: 16.5.3
+  next-themes: ^0.4.6
+  prettier: ^3.10.3
+  react: 19.3.1
+  react-dom: 19.3.1
+  sonner: ^2.0.8
+  tailwindcss: ^4
+  typescript: ~6.0.3
+  vitest: ^5.1.2
+  zod: ^4.6.7
+
+# The only dependencies whose install scripts may run; pnpm skips the rest.
+allowBuilds:
+  "@nestjs/core": true
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  # Optional native speed-ups and telemetry: skipped on purpose.
+  "@scarf/scarf": false
+  msgpackr-extract: false
+
+# A dependency pinned past what its parent asks for, each with its reason.
+overrides:
+  # html-to-text 10 (under react-email) asks for htmlparser2 10, whose domutils 3
+  # has no fix for GHSA-42h4-gpjh-8xhf and GHSA-67qx-9g9r-35qr; 12 uses domutils 4.1.
+  "html-to-text>htmlparser2": ^12.0.0

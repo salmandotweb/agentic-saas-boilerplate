@@ -1,0 +1,158 @@
+# The whole product on one machine, as production runs it: PostgreSQL 18, the
+# pre-deploy step, the API, the worker and the web app, from the repository's
+# two images. README.md beside this file is the walkthrough:
+#
+#   cp .env.example .env          # then fill it in
+#   docker compose up --build --detach --wait
+#
+# A project name of its own. The compose.yaml at the repository root is the
+# development database (project `acme`); the two share no container and no
+# volume.
+name: acme-prod
+
+# A container's output is the service's log (architecture 09). Docker keeps it
+# without a limit by default; this keeps the last 50 MB of each service.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "5"
+
+# What the API and the worker both read (apps/api/src/config/env.ts). A blank
+# value counts as unset, so an optional key left out of .env stays off.
+x-backend-environment: &backend-environment
+  # The runtime role: it owns no table and cannot bypass row-level security,
+  # and both processes refuse to boot as anything stronger. The owner's
+  # credential goes to the migrate service and nothing else.
+  DATABASE_URL: postgresql://acme_runtime:${RUNTIME_DATABASE_PASSWORD:?set it in .env (see .env.example)}@postgres:5432/acme
+  # One public origin. The web app proxies /api/v1 to the API, so a browser
+  # only ever talks to PUBLIC_URL: it is the API's origin as well as the web
+  # app's, and the session cookie is host-only (no SESSION_COOKIE_DOMAIN).
+  APP_URL: ${PUBLIC_URL:?set it in .env (see .env.example)}
+  API_URL: ${PUBLIC_URL}
+  CORS_ORIGIN: ${PUBLIC_URL}
+  # The reverse proxy in front of the web app, whose X-Forwarded-For the web
+  # app's own proxy passes on unchanged (see .env.example). Only the API
+  # reads a caller's address; the worker parses the same environment.
+  TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-1}
+  APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?set it in .env (see .env.example)}
+  RESEND_API_KEY: ${RESEND_API_KEY:?set it in .env (see .env.example)}
+  MODEL_PROVIDERS_CONFIGURED: ${MODEL_PROVIDERS_CONFIGURED:-}
+  DODO_PAYMENTS_API_KEY: ${DODO_PAYMENTS_API_KEY:-}
+  DODO_PAYMENTS_WEBHOOK_SECRET: ${DODO_PAYMENTS_WEBHOOK_SECRET:-}
+  DODO_PAYMENTS_API_URL: ${DODO_PAYMENTS_API_URL:-}
+  DODO_PAYMENTS_PRO_MONTHLY_PRODUCT_ID: ${DODO_PAYMENTS_PRO_MONTHLY_PRODUCT_ID:-}
+  DODO_PAYMENTS_PRO_ANNUAL_PRODUCT_ID: ${DODO_PAYMENTS_PRO_ANNUAL_PRODUCT_ID:-}
+
+services:
+  # Reached by the other services only: no port is published.
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: acme
+      # Read when the volume is first created, and never again.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env (see .env.example)}
+      POSTGRES_DB: acme
+    volumes:
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql, in a
+      # directory per major version (see the root compose.yaml).
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while the image initialises a new volume its temporary
+      # server answers on the socket alone, before the real one is up.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U acme -d acme"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  # The pre-deploy step (apps/api/src/database/predeploy.ts): the migrations,
+  # as the owner and under an advisory lock, then the runtime role's password
+  # from DATABASE_URL. It runs to completion on every `up`, before the API and
+  # the worker start, and is the only service that holds the owner's
+  # credential.
+  migrate:
+    image: acme-api
+    # The api service builds this image; it is never pulled.
+    pull_policy: never
+    command: ["node", "dist/database/predeploy.js"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_MIGRATION_URL: postgresql://acme:${POSTGRES_PASSWORD}@postgres:5432/acme
+      DATABASE_URL: postgresql://acme_runtime:${RUNTIME_DATABASE_PASSWORD}@postgres:5432/acme
+    # It listens on nothing, so the image's check would never pass.
+    healthcheck:
+      disable: true
+    logging: *logging
+
+  # `node dist/main.js`, the image's default command. Its health check is the
+  # image's: GET /api/v1/health on port 4000. Not published: the web app's
+  # /api/v1 proxy is the one way in, OAuth callbacks and the billing webhook
+  # included.
+  api:
+    image: acme-api
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *backend-environment
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    logging: *logging
+
+  # The same image with another command. The image's health check suits it
+  # too: the worker answers GET /api/v1/health on a listener of its own, on
+  # port 4000 of this container, and serves nothing else there.
+  worker:
+    image: acme-api
+    pull_policy: never
+    command: ["node", "dist/worker.js"]
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *backend-environment
+      # The model providers' keys are the worker's alone (ADR-010).
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    logging: *logging
+
+  # Next's standalone server. Its health check is the image's: GET / on port
+  # 3000. The only published service.
+  web:
+    image: acme-web
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+      args:
+        # Inlined into the browser bundle: a change to PUBLIC_URL is a rebuild.
+        NEXT_PUBLIC_SITE_URL: ${PUBLIC_URL}
+        NEXT_PUBLIC_API_URL: ${PUBLIC_URL}
+        # The /api/v1 proxy is recorded during the build and read again at
+        # runtime, so the API's private origin is given twice.
+        API_INTERNAL_URL: http://api:4000
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_INTERNAL_URL: http://api:4000
+    ports:
+      # On the loopback interface by default, for the reverse proxy that
+      # terminates TLS in front of it (README.md).
+      - ${WEB_LISTEN:-127.0.0.1:3000}:3000
+    logging: *logging
+
+volumes:
+  postgres-data:

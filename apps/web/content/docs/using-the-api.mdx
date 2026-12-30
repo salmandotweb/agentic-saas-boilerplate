@@ -1,0 +1,58 @@
+import { DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE } from "@acme/shared/constants/app"
+import { formatCount } from "@acme/ui/lib/format"
+import { ApiAddress, CurlExample } from "@/features/docs/doc-code"
+import { DocLink } from "@/features/docs/doc-link"
+import { APP_ROUTES, docsPath } from "@/lib/routes"
+
+## Create a token
+
+An admin or the owner creates a service token in <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, under **Service tokens**. To follow this guide, give it the `projects:read` scope, then copy its secret. The secret is shown only once, with the workspace's id beside it.
+
+Read <DocLink href={docsPath("concepts/service-token")}>Service token</DocLink> for what each scope allows and how long a token lasts.
+
+## Send it with each request
+
+Send the secret as a bearer token in the `Authorization` header of every request:
+
+```http
+Authorization: Bearer <token>
+```
+
+A missing, expired or revoked token gets `401`. A token without the scope a request needs gets `403`, and a request for another workspace gets `404`.
+
+## List your projects
+
+Every endpoint lives under <ApiAddress />. Replace `{workspaceId}` with the id of the workspace that issued the token. It starts with `ws_`, and you can copy it from <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, under **General**.
+
+<CurlExample path="/workspaces/{workspaceId}/projects" />
+
+`$TOKEN` holds the secret.
+
+The response lists the active projects, newest first:
+
+```json
+{
+  "data": [
+    {
+      "id": "proj_01j9xk3m4np6q7r8s9t0v1w2x3",
+      "workspace_id": "ws_01j9xk3m4np6q7r8s9t0v1w2x3",
+      "name": "Checkout revamp",
+      "slug": "checkout-revamp",
+      "description": null,
+      "state": "active",
+      "created_by": "usr_01j9xk3m4np6q7r8s9t0v1w2x3",
+      "archived_at": null,
+      "created_at": "2026-09-28T09:00:00.000Z",
+      "updated_at": "2026-09-28T09:00:00.000Z"
+    }
+  ],
+  "next_cursor": null,
+  "has_more": false
+}
+```
+
+## Read every page
+
+A list sends {formatCount(DEFAULT_PAGE_SIZE)} items at a time; ask for up to {formatCount(MAX_PAGE_SIZE)} with `limit`. While `has_more` is `true`, send the `next_cursor` you got back as `cursor` to read the next page. Add `include_archived=true` to list archived projects too.
+
+The <DocLink href={docsPath("api")}>API reference</DocLink> lists every endpoint, with its inputs and responses.

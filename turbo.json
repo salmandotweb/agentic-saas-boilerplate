@@ -1,0 +1,80 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "ui": "tui",
+  "globalEnv": [
+    "NODE_ENV",
+    "CI",
+    "NO_COLOR",
+    "PORT",
+    "DATABASE_URL",
+    "DATABASE_MIGRATION_URL",
+    "CORS_ORIGIN",
+    "TRUSTED_PROXY_HOPS",
+    "APP_URL",
+    "API_URL",
+    "API_INTERNAL_URL",
+    "SESSION_COOKIE_DOMAIN",
+    "APP_ENCRYPTION_KEY",
+    "NEXT_PUBLIC_API_URL",
+    "NEXT_PUBLIC_SITE_URL",
+    "RESEND_API_KEY",
+    "GITHUB_CLIENT_ID",
+    "GITHUB_CLIENT_SECRET",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "MODEL_PROVIDERS_CONFIGURED",
+    "AI_PROVIDER_TIMEOUT_MS",
+    "DODO_PAYMENTS_API_KEY",
+    "DODO_PAYMENTS_WEBHOOK_SECRET",
+    "DODO_PAYMENTS_API_URL",
+    "DODO_PAYMENTS_PRO_MONTHLY_PRODUCT_ID",
+    "DODO_PAYMENTS_PRO_ANNUAL_PRODUCT_ID"
+  ],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": [".next/**", "!.next/cache/**", "out/**", "dist/**"]
+    },
+    "dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "test:e2e": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "format": {
+      "dependsOn": ["^format"]
+    },
+    "db:generate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "db:migrate": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "db:push": {
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "db:studio": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

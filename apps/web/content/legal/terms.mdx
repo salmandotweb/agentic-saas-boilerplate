@@ -1,0 +1,68 @@
+import { APP_NAME, SUPPORT_EMAIL } from "@acme/shared/constants/app"
+import { DocLink } from "@/features/docs/doc-link"
+import { LEGAL_ROUTES, MARKETING_ROUTES } from "@/lib/routes"
+
+{/* The Terms of Service page, at /terms. Everything below is an outline, not legal text: replace every section before you publish. */}
+
+{/* status: "draft" or "published". A draft says the terms are not in effect yet, asks search engines not to index the page, and stays out of the sitemap, the footer and the line on the sign-up and sign-in cards. Set "published" once the text is final and has been reviewed. */}
+
+{/* The outline opens with a sentence that starts "This page is an outline". Delete that sentence along with the outline: a test fails while a published page still has it. */}
+
+{/* lastUpdated: the day the text last changed, as YYYY-MM-DD. The page shows it under the title. */}
+
+export const status = "draft"
+export const lastUpdated = "2026-12-30"
+
+This page is an outline, not the terms themselves. Each section says what to write, and what {APP_NAME} does today so the words match the product. Two sections are left open on purpose, to be decided with legal advice.
+
+## Who these terms are between
+
+Name the company that offers {APP_NAME}, with its registered address. Say who "you" is: the person who creates an account and, when they act for a team or a company, that organisation.
+
+## Accounts
+
+Say who may open an account and what they must keep true: a minimum age, accurate details and a password they keep to themselves. An account today is an email address, a name and a password, or a sign-in through GitHub or Google, and a new account is sent a link to confirm its email address.
+
+## Workspaces and members
+
+Say who answers for a workspace and for the people invited to it. Each workspace has one owner, who chooses its plan and can delete it with everything in it; the owner and admins invite people, set their roles and remove them.
+
+## Your content
+
+Say who owns what members put in, and what permission you need to store and show it. That content is a workspace's projects, the prompts and chat messages its members send to the AI features, and the replies those return.
+
+## Acceptable use
+
+List what is not allowed: breaking the law, harming other customers or the service, and getting around a plan's limits. Cover the API too, since a workspace can create service tokens that act for it.
+
+## AI features
+
+Say that prompts and chat messages are sent to an AI model provider, Anthropic or OpenAI, to produce a reply, and that a reply can be wrong and should be checked. State what your agreements with those providers let them do with that content, so that this section and the <DocLink href={LEGAL_ROUTES.privacy}>Privacy Policy</DocLink> agree.
+
+## Plans, payment and renewal
+
+Describe each plan, how it renews and how to cancel it, and point to <DocLink href={MARKETING_ROUTES.pricing}>Pricing</DocLink> for what it costs. Payment is taken by Dodo Payments, which holds the card details. Decide your refund terms with advice, and check whether your company or the payment provider is the seller named on a receipt.
+
+## Ending an account or a workspace
+
+Say how a customer leaves and what happens to their content afterwards. Today a person deletes their own account from its security page, once they have transferred or deleted any workspace they own, and an owner deletes a workspace with everything in it. The <DocLink href={LEGAL_ROUTES.privacy}>Privacy Policy</DocLink> says what is removed and what is kept.
+
+## Changes to the service
+
+Say whether you may change or withdraw a feature, how much notice you give, and whether you promise any level of availability or support. Promise only what you can keep.
+
+## Warranties and liability
+
+Decide this section with legal advice: what you promise about the service, what you exclude and any limit on what you owe when something goes wrong. Nothing is suggested here, because the answer depends on your company, your customers and the law that applies.
+
+## Governing law and disputes
+
+Decide this section with legal advice too: which country's or state's law applies, and where and how a dispute is settled. It depends on where your company is registered and where your customers are.
+
+## Changes to these terms
+
+Say how you tell customers when these terms change, and when a change takes effect. Update the date at the top of this page each time.
+
+## Contact
+
+Give customers a way to ask about these terms. The site's support address is {SUPPORT_EMAIL}.

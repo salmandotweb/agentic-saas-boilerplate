@@ -1,0 +1,17 @@
+# Codex project configuration, read once the project is trusted.
+
+# The guides (AGENTS.md at the root and in each app) are about 77 KB
+# together, over Codex's default 32 KiB cap on project instructions: without
+# this the app guides are cut short. Codex documents this key for
+# ~/.codex/config.toml; if a version does not honour it here, set it there.
+project_doc_max_bytes = 131072
+
+# >>> mcp servers: generated from .mcp.json by `pnpm agents:sync`
+[mcp_servers.next-devtools]
+command = "npx"
+args = ["-y", "next-devtools-mcp@latest"]
+
+[mcp_servers.playwright]
+command = "npx"
+args = ["-y", "@playwright/mcp@latest"]
+# <<< mcp servers

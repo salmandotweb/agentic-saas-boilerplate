@@ -1,0 +1,36 @@
+# Pin the Compose project name so the data volume keeps its identity no matter
+# what the checkout directory is called. `pnpm init:project` renames it.
+name: acme
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: acme-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-acme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-acme}
+      POSTGRES_DB: ${POSTGRES_DB:-acme}
+    ports:
+      # A port of this project's own, so it runs beside other local stacks.
+      # `pnpm init:project` picks a free one; override with POSTGRES_PORT.
+      - "${POSTGRES_PORT:-5436}:5432"
+    volumes:
+      # Postgres 18 images want the volume at /var/lib/postgresql, not at
+      # /var/lib/postgresql/data as 17 and earlier did — the server places its
+      # data in a major-version subdirectory so `pg_upgrade --link` can work
+      # across a single mount point. Mounting the old path leaves the server
+      # restart-looping. See docker-library/postgres#37.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-acme} -d ${POSTGRES_DB:-acme}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres-data:

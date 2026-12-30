@@ -1,0 +1,23 @@
+import { DocLink } from "@/features/docs/doc-link"
+import { TokenScopes } from "@/features/docs/reference-tables"
+import { APP_ROUTES, docsPath } from "@/lib/routes"
+
+## A key for your tools
+
+A service token lets a script or another service use the API for your workspace, without a person signing in. It belongs to the workspace, not to the person who created it.
+
+Admins and the owner create tokens in <DocLink href={APP_ROUTES.settings}>Settings</DocLink>, under **Service tokens**. Your plan decides whether you can create them; see <DocLink href={docsPath("concepts/plan")}>Plan</DocLink>.
+
+## Scopes
+
+A token can do only what its scopes allow, so give it the fewest it needs. Scopes do not include each other: a token that lists and creates projects needs both.
+
+<TokenScopes />
+
+No token can manage members, billing or other tokens, or archive, restore or delete a project. Those need a signed-in person.
+
+## Lifetime
+
+Choose how long a token lasts when you create it. Copy its secret straight away: it is shown once and never again.
+
+A token stops working when it expires or when an admin revokes it, and revoking takes effect at once. See <DocLink href={docsPath("using-the-api")}>Use the API</DocLink> to make your first request.

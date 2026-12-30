@@ -1,0 +1,14 @@
+-- Functions created from here on are not executable by PUBLIC (ADR-005,
+-- architecture 02 § Invariants). PostgreSQL grants EXECUTE on every new
+-- function to PUBLIC unless told otherwise, so a function a later migration
+-- adds to acme_private would be callable by any login, the runtime role
+-- included, unless that migration remembered to revoke it: 0001 revoked only
+-- the functions that existed then, and is not edited once applied. A
+-- migration still grants the runtime role what it may call, explicitly, as
+-- 0001 does and `migrateQueues` does for BullMQ's.
+--
+-- For the role that runs the migrations (CURRENT_USER: the owner, from
+-- DATABASE_MIGRATION_URL), which creates every function. Global rather than
+-- IN SCHEMA acme_private, because a per-schema default can only add to the
+-- global one, never take back its PUBLIC grant; so it holds in every schema.
+ALTER DEFAULT PRIVILEGES FOR ROLE CURRENT_USER REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
